@@ -1,4 +1,4 @@
-//% color="#275C6B" weight=100 icon="🧲" block="MFRC522 NTAG"
+//% color="#275C6B" weight=100 icon="↔" block="MFRC522 NTAG"
 namespace MFRC522 {
     const RequestCommand = 0x26
     const ReadCommand = 0x30
@@ -135,11 +135,8 @@ namespace MFRC522 {
      * Max 48 characters (3 pages)
      */
     //% block="write %text to tag"
-    export function write(text: string): void {
-        if (!detectCard()) {
-            serial.writeLine("No tag detected.")
-            return
-        }
+    export function write(text: string): boolean {
+        if (!detectCard()) return false
 
         let data: number[] = []
         for (let i = 0; i < text.length && i < 48; i++) {
@@ -155,13 +152,10 @@ namespace MFRC522 {
             buffer = buffer.concat(crc)
 
             let [ok, _, __] = toCard(PCD_TRANSCEIVE, buffer)
-            if (!ok) {
-                serial.writeLine("Write failed on page " + page)
-                return
-            }
+            if (!ok) return false
         }
 
-        serial.writeLine("Wrote to tag: " + text.substr(0, 48))
+        return true
     }
 
     /**
@@ -169,10 +163,7 @@ namespace MFRC522 {
      */
     //% block="read data from tag"
     export function read(): string {
-        if (!detectCard()) {
-            serial.writeLine("No tag detected.")
-            return ""
-        }
+        if (!detectCard()) return ""
 
         let result = ""
         for (let page = 4; page < 7; page++) {
@@ -186,7 +177,6 @@ namespace MFRC522 {
                     result += String.fromCharCode(backData[i])
                 }
             } else {
-                serial.writeLine("Read failed on page " + page)
                 return ""
             }
         }
